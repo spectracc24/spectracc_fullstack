@@ -31,14 +31,18 @@ export function ProjectForm({ initial, pillars }: { initial: ProjectData; pillar
       <StringList label="Deliverables" items={d.deliverables} onChange={v => up('deliverables', v)} error={fe('deliverables')} />
       <TagsInput label="Tags" tags={d.tags} onChange={v => up('tags', v)} error={fe('tags')} />
     </div><div className="adm-col">
-      <ImageField label="Cover image" value={d.image_key} onChange={v => up('image_key', v)} error={fe('image_key')} />
-      <Field label="Image caption" error={fe('caption')}><input value={d.caption} onChange={e => up('caption', e.target.value)} /></Field>
-      <FeatureField feature={d.feature} visible={d.feature_visible} onChange={(f, v) => { setD(p => ({ ...p, feature: f, feature_visible: v })); setSaved(false); }} kinds={[{ id: 'lc', label: 'Land cover' }, { id: 'carbon', label: 'Carbon' }, { id: 'grid', label: 'Grid / sampling' }]} error={fe('feature')} />
-      <FilesEditor files={d.files} onChange={v => up('files', v)} error={fe('files')} />
-      <LinksEditor links={d.links} onChange={v => up('links', v)} error={fe('links')} />
-    </div></div>
+        <ImageField label="Cover image" value={d.image_key} onChange={v => up('image_key', v)} error={fe('image_key')} />
+        <Field label="Image caption" error={fe('caption')}><input value={d.caption} onChange={e => up('caption', e.target.value)} /></Field>
+        <FeatureField feature={d.feature} visible={d.feature_visible} onChange={(f, v) => { setD(p => ({ ...p, feature: f, feature_visible: v })); setSaved(false); }} kinds={[{ id: 'lc', label: 'Land cover' }, { id: 'carbon', label: 'Carbon' }, { id: 'grid', label: 'Grid / sampling' }]} error={fe('feature')} />
+        <FilesEditor files={d.files} onChange={v => up('files', v)} error={fe('files')} />
+        <LinksEditor links={d.links} onChange={v => up('links', v)} error={fe('links')} />
+      </div></div>
     <fieldset className="adm-list"><legend>Detail page content</legend><small className="muted">Extra information shown on this project's own page, below the summary.</small>
-      <BlockEditor blocks={d.blocks} onChange={v => up('blocks', v)} error={fe('blocks')} /></fieldset>
+      {/* <BlockEditor blocks={d.blocks} onChange={v => up('blocks', v)} error={fe('blocks')} /></fieldset> */}
+      <BlockEditor blocks={d.blocks}
+        onChange={v => up('blocks', v)}
+        scope="projects"
+        error={fe('blocks')} /></fieldset>
     <fieldset className="adm-list"><legend>Display</legend>
       <label className="adm-check"><input type="checkbox" checked={d.display_status === 'soon'} onChange={e => up('display_status', e.target.checked ? 'soon' : null)} />Mark as "Coming soon" (shown in the list but cannot be opened)</label>
       <label className="adm-check"><input type="checkbox" checked={d.is_sample} onChange={e => up('is_sample', e.target.checked)} />Sample entry (shows a "Sample entry" label)</label></fieldset>

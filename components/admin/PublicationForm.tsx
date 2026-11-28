@@ -31,13 +31,17 @@ export function PublicationForm({ initial, types }: { initial: PubData; types: s
       <Field label="How to cite" hint="Shown in a 'Cite as' box on the publication page." error={fe('citation')}><textarea rows={3} value={d.citation} onChange={e => up('citation', e.target.value)} /></Field>
       <TagsInput label="Tags" tags={d.tags} onChange={v => up('tags', v)} error={fe('tags')} />
     </div><div className="adm-col">
-      <ImageField label="Cover image" value={d.image_key} onChange={v => up('image_key', v)} error={fe('image_key')} />
-      <FeatureField feature={d.feature} visible={d.feature_visible} onChange={(f, v) => { setD(p => ({ ...p, feature: f, feature_visible: v })); setSaved(false); }} kinds={[{ id: 'lc', label: 'Land cover' }, { id: 'carbon', label: 'Carbon' }, { id: 'grid', label: 'Grid / sampling' }]} error={fe('feature')} />
-      <FilesEditor files={d.files} onChange={v => up('files', v)} error={fe('files')} />
-      <LinksEditor links={d.links} onChange={v => up('links', v)} error={fe('links')} />
-    </div></div>
+        <ImageField label="Cover image" value={d.image_key} onChange={v => up('image_key', v)} error={fe('image_key')} />
+        <FeatureField feature={d.feature} visible={d.feature_visible} onChange={(f, v) => { setD(p => ({ ...p, feature: f, feature_visible: v })); setSaved(false); }} kinds={[{ id: 'lc', label: 'Land cover' }, { id: 'carbon', label: 'Carbon' }, { id: 'grid', label: 'Grid / sampling' }]} error={fe('feature')} />
+        <FilesEditor files={d.files} onChange={v => up('files', v)} error={fe('files')} />
+        <LinksEditor links={d.links} onChange={v => up('links', v)} error={fe('links')} />
+      </div></div>
     <fieldset className="adm-list"><legend>Publication content</legend><small className="muted">The full text shown on the publication page. If you leave it empty, the page shows the summary.</small>
-      <BlockEditor blocks={d.blocks} onChange={v => up('blocks', v)} error={fe('blocks')} /></fieldset>
+      {/* <BlockEditor blocks={d.blocks} onChange={v => up('blocks', v)} error={fe('blocks')} /></fieldset> */}
+      <BlockEditor blocks={d.blocks}
+        onChange={v => up('blocks', v)}
+        scope="publications"
+        error={fe('blocks')} /></fieldset>
     <fieldset className="adm-list"><legend>Display</legend>
       <label className="adm-check"><input type="checkbox" checked={d.featured} onChange={e => up('featured', e.target.checked)} />Featured (leads the list when the list uses the "featured" layout)</label>
       <label className="adm-check"><input type="checkbox" checked={d.display_status === 'soon'} onChange={e => up('display_status', e.target.checked ? 'soon' : null)} />Mark as "Coming soon" (shown in the list but cannot be opened)</label>
