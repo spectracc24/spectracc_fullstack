@@ -13,7 +13,7 @@
   "vars": {
     // Public values only. Secrets (AUTH_SECRET, AUTH_PEPPER, TURNSTILE_SECRET) are set with `wrangler secret put`, never here.
     "TURNSTILE_SITE_KEY": "", // from the Turnstile widget; empty = the login form shows "not configured" and nobody can sign in
-    "SITE_URL": "", // e.g. https://example.org (sitemap and canonical base). Empty = the address of the request
+    "SITE_URL": "https://spectracc.sbs" // e.g. https://example.org (sitemap and canonical base). Empty = the address of the request
   },
   "d1_databases": [
     {
