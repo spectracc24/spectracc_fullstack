@@ -49,8 +49,9 @@ openssl rand -base64 48
 npx wrangler secret put AUTH_SECRET        # paste the first value
 npx wrangler secret put AUTH_PEPPER        # paste the second value
 npx wrangler secret put TURNSTILE_SECRET   # paste the Turnstile secret key
+npx wrangler secret put RESEND_API_KEY      # paste the Resend API key (Free: 3,000 emails/month, 100/day)
 ```
-In `wrangler.jsonc`, under `vars`, fill in `TURNSTILE_SITE_KEY` (the site key) and `SITE_URL` (the workers.dev address, `https://...`). Never put secrets in `vars`, never add `TURNSTILE_VERIFY_URL`. Then deploy again:
+In Resend, verify the sending domain and configure its DNS records. Create an API key. In `wrangler.jsonc`, under `vars`, fill in `TURNSTILE_SITE_KEY`, `SITE_URL` (the public HTTPS site URL), and `EMAIL_FROM` (a sender on the verified domain). `RESEND_API_KEY` stays a Worker secret; never put secrets in `vars`. Then deploy again:
 ```
 npm run cf:deploy
 ```
@@ -66,9 +67,17 @@ It prints once: a generated password, an authenticator setup key (plus an `otpau
 npx wrangler d1 execute spectracc --remote --file=seed/admin.sql
 rm seed/admin.sql
 ```
-Lost phone or password: run this step again for the same email. It replaces the password, the 2FA secret and the recovery codes, and signs everyone out.
+Forgot password: use `/admin/forgot-password`. The reset email link expires after 15 minutes and the reset requires the current 6-digit authenticator code. A successful reset revokes all existing sessions. If the authenticator is also unavailable, run this admin recovery step again for the same email. It replaces the password, the 2FA secret and the recovery codes, and signs everyone out.
 
-## 8. Test it in a browser (do not skip)
+## 8. Apply password recovery migration
+
+After deploying the code, apply the new D1 migration:
+```
+npx wrangler d1 migrations apply spectracc --remote
+```
+Then test `/admin/forgot-password`: confirm the email arrives, the link expires after 15 minutes, an incorrect authenticator code is rejected, and a valid reset signs out existing sessions.
+
+## 9. Test it in a browser (do not skip)
 On the workers.dev address:
 1. `/admin/login`: the Turnstile box appears; sign in with email, password and the 6-digit code.
 2. **CPU check.** Sign in and out 3 or 4 times. In the dashboard (Workers -> spectracc -> Metrics / Logs) or with `npx wrangler tail`, look for "Exceeded CPU Limit" / error 1102. If it shows up, see docs/AUTH.md (Cloudflare Access in front of /admin, or Workers Paid). Do not lower the hash strength.
@@ -77,7 +86,7 @@ On the workers.dev address:
 5. Click through the public site on a computer and on a phone and compare with the old site: menu and submenus, loading screen, light/dark switch, Team network and filters, Case Study slider, figures, Course search and filters, copy buttons on Contact. **This has never been checked in a browser.** Send what looks different.
 6. `/robots.txt` and `/sitemap.xml` load.
 
-## 9. Move your real domain (only after step 8 looks right)
+## 10. Move your real domain (only after step 8 looks right)
 1. Dashboard -> Workers & Pages -> spectracc -> Settings -> Domains & Routes -> add your domain.
 2. Turnstile widget -> add the new hostname. Change `SITE_URL` in `wrangler.jsonc` to the new address and redeploy.
 3. The old site used Cloudflare Pages (`wrangler.toml`). Remove its domain binding only after the new site is serving the domain. Old links like `/#projects` and `/#course-detail/<id>` are forwarded automatically.

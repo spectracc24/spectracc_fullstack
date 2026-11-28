@@ -1,14 +1,13 @@
 'use client';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { api } from './api';
 import { Field } from './fields';
 
 function useSave(url: string) {
-  const router = useRouter(), [busy, setBusy] = useState(false), [msg, setMsg] = useState<{ ok: boolean; text: string; field?: string } | null>(null);
+  const [busy, setBusy] = useState(false), [msg, setMsg] = useState<{ ok: boolean; text: string; field?: string } | null>(null);
   async function save(body: unknown) {
     setBusy(true); setMsg(null); const r = await api(url, 'PUT', body); setBusy(false);
-    if (r.ok) { setMsg({ ok: true, text: 'Saved.' }); router.refresh(); } else setMsg({ ok: false, text: r.data.error || 'Could not save.', field: r.data.field });
+    if (r.ok) { setMsg({ ok: true, text: 'Saved.' }); } else setMsg({ ok: false, text: r.data.error || 'Could not save.', field: r.data.field });
   }
   return { busy, msg, save };
 }

@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
+import Link from 'next/link';
 
 declare global { interface Window { turnstile?: { render: (el: HTMLElement, o: Record<string, unknown>) => string; reset: (id?: string) => void }; onTurnstileLoad?: () => void } }
 
-export function LoginForm({ siteKey }: { siteKey: string }) {
+export function LoginForm({ siteKey, resetSuccess = false }: { siteKey: string; resetSuccess?: boolean }) {
   const router = useRouter(), box = useRef<HTMLDivElement>(null), wid = useRef<string>(undefined);
   const [step, setStep] = useState<'pw' | 'mfa'>('pw'), [token, setToken] = useState(''), [err, setErr] = useState(''), [busy, setBusy] = useState(false);
   const [email, setEmail] = useState(''), [password, setPassword] = useState(''), [code, setCode] = useState('');
@@ -39,9 +40,10 @@ export function LoginForm({ siteKey }: { siteKey: string }) {
   }
   return (<div className="adm-card">
     <h1>Admin sign-in</h1>
+    {resetSuccess && <p className="adm-ok" role="status">Your password has been reset. Sign in with your new password and authenticator code.</p>}
     {step === 'pw' ? (<form onSubmit={submitPw} noValidate>
       <label className="adm-f"><span>Email</span><input type="email" autoComplete="username" required value={email} onChange={e => setEmail(e.target.value)} /></label>
-      <label className="adm-f"><span>Password</span><input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label>
+      <label className="adm-f"><span>Password</span><input type="password" autoComplete="current-password" required value={password} onChange={e => setPassword(e.target.value)} /></label><div className="adm-forgot"><Link href="/admin/forgot-password">Forgot password?</Link></div>
       <div ref={box} className="adm-ts" />
       {!siteKey && <p className="adm-err" role="alert">Turnstile is not configured.</p>}
       {err && <p className="adm-err" role="alert">{err}</p>}

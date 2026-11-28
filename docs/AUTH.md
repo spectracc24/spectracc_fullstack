@@ -27,3 +27,8 @@ Sign-in = password + Turnstile (step 1), then a 6-digit authenticator code or a 
 
 ## Free-plan caveat (CPU)
 Workers Free allows 10 ms CPU per request. A 100,000-iteration PBKDF2 check costs more than that (reports range from tens of ms). Cloudflare tolerates occasional overage, and only two requests per sign-in hash a password path (one), so a single admin will rarely notice, but it is not guaranteed. After deploying, sign in a few times and watch the Worker's CPU time / errors in the dashboard (`wrangler tail`). If you see "Exceeded CPU Limit" (error 1102): put Cloudflare Access in front of /admin (free for small teams) or move to Workers Paid. Do not lower the iteration count.
+
+
+## Email password recovery
+
+Password recovery uses Resend transactional email. Configure `RESEND_API_KEY` as a Cloudflare Worker secret, and set the public `EMAIL_FROM` and `SITE_URL` vars. The sender domain must be verified in Resend. The request endpoint returns a generic response to avoid account enumeration, stores only a SHA-256 token hash, and limits reset links to 15 minutes and one use. Completion requires both the emailed link and a fresh 6-digit TOTP code. A successful reset updates the password, consumes the TOTP step, and revokes all active sessions.

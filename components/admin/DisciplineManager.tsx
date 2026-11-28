@@ -1,23 +1,22 @@
 'use client';
 import { useState } from 'react';
-import { useRouter } from 'next/navigation';
 import { api } from './api';
 type D = { id: number; name: string; description: string; members: number };
 export function DisciplineManager({ initial }: { initial: D[] }) {
-  const router = useRouter(), [list, setList] = useState(initial), [msg, setMsg] = useState(''), [nn, setNn] = useState(''), [nd, setNd] = useState('');
+  const [list, setList] = useState(initial), [msg, setMsg] = useState(''), [nn, setNn] = useState(''), [nd, setNd] = useState('');
   const fail = (e?: string) => setMsg(e || 'Something went wrong.');
   async function add() {
     setMsg(''); const r = await api<{ id: number }>('/api/admin/disciplines', 'POST', { name: nn, description: nd });
-    if (!r.ok) return fail(r.data.error); setList([...list, { id: (r.data as { id: number }).id, name: nn.trim(), description: nd.trim(), members: 0 }]); setNn(''); setNd(''); router.refresh();
+    if (!r.ok) return fail(r.data.error); setList([...list, { id: (r.data as { id: number }).id, name: nn.trim(), description: nd.trim(), members: 0 }]); setNn(''); setNd('');
   }
-  async function saveOne(x: D) { setMsg(''); const r = await api(`/api/admin/disciplines/${x.id}`, 'PUT', { name: x.name, description: x.description }); if (!r.ok) fail(r.data.error); else { setMsg('Saved.'); router.refresh(); } }
+  async function saveOne(x: D) { setMsg(''); const r = await api(`/api/admin/disciplines/${x.id}`, 'PUT', { name: x.name, description: x.description }); if (!r.ok) fail(r.data.error); else { setMsg('Saved.'); } }
   async function del(x: D) {
     if (!confirm(`Delete "${x.name}"?${x.members ? ` It is assigned to ${x.members} ${x.members === 1 ? 'person' : 'people'}; they will lose it.` : ''}`)) return;
-    const r = await api(`/api/admin/disciplines/${x.id}`, 'DELETE'); if (!r.ok) return fail(r.data.error); setList(list.filter(y => y.id !== x.id)); router.refresh();
+    const r = await api(`/api/admin/disciplines/${x.id}`, 'DELETE'); if (!r.ok) return fail(r.data.error); setList(list.filter(y => y.id !== x.id));
   }
   async function move(i: number, d: number) {
     const j = i + d; if (j < 0 || j >= list.length) return; const n = [...list]; [n[i], n[j]] = [n[j], n[i]]; setList(n);
-    const r = await api('/api/admin/disciplines/reorder', 'POST', { ids: n.map(x => x.id) }); if (!r.ok) { fail(r.data.error); setList(list); } else router.refresh();
+    const r = await api('/api/admin/disciplines/reorder', 'POST', { ids: n.map(x => x.id) }); if (!r.ok) { fail(r.data.error); setList(list); } else setMsg('');
   }
   const edit = (id: number, k: 'name' | 'description', v: string) => setList(list.map(x => (x.id === id ? { ...x, [k]: v } : x)));
   return (<div className="adm-disc">{msg && <p className={msg === 'Saved.' ? 'adm-ok' : 'adm-err'} role="status">{msg}</p>}

@@ -19,7 +19,7 @@ export function CaseForm({ initial, pillars }: { initial: CaseData; pillars: str
     const r = d.id ? await api(`/api/admin/cases/${d.id}`, 'PUT', body) : await api<{ id: number; slug: string }>('/api/admin/cases', 'POST', body);
     setBusy(false); if (!r.ok) { setErr({ error: r.data.error || 'Could not save.', field: r.data.field }); return; }
     setD({ ...d, publish_state: state, slug: (r.data as { slug?: string }).slug || d.slug }); setSaved(true);
-    if (!d.id) router.replace(`/admin/cases/${(r.data as { id: number }).id}`); router.refresh();
+    if (!d.id) router.replace(`/admin/cases/${(r.data as { id: number }).id}`);
   }
   const t = (k: keyof CaseData, label: string, o: { hint?: string; list?: string } = {}) => (<Field label={label} hint={o.hint} error={fe(k)}><input list={o.list} value={String(d[k] ?? '')} onChange={e => up(k, e.target.value as never)} /></Field>);
   const all = Array.from(new Set([...PILLARS, ...pillars]));
@@ -52,7 +52,7 @@ export function CaseForm({ initial, pillars }: { initial: CaseData; pillars: str
     <fieldset className="adm-list"><legend>Web address</legend>{t('slug', 'URL name', { hint: d.id ? `Public page: /case-studies/${d.slug}. Changing it breaks links people already have.` : 'Leave empty to create it from the title.' })}</fieldset>
     <div className="adm-actions">
       {err.error && !err.field && <p className="adm-err" role="alert">{err.error}</p>}{err.field && <p className="adm-err" role="alert">Please fix the highlighted field: {err.error}</p>}{saved && <p className="adm-ok" role="status">Saved.</p>}
-      <button type="button" className="btn btn-o" disabled={busy} onClick={() => save('draft')}>{d.publish_state === 'published' ? 'Unpublish (save as draft)' : 'Save draft'}</button>
-      <button type="button" className="btn btn-p" disabled={busy} onClick={() => save('published')}>{d.publish_state === 'published' ? 'Save changes' : 'Publish'}</button></div>
+      <button type="button" className="btn btn-o" disabled={busy} onClick={() => save('draft')}>{busy ? 'Saving…' : d.publish_state === 'published' ? 'Unpublish (save as draft)' : 'Save draft'}</button>
+      <button type="button" className="btn btn-p" disabled={busy} onClick={() => save('published')}>{busy ? 'Publishing…' : d.publish_state === 'published' ? 'Save changes' : 'Publish'}</button></div>
   </form>);
 }

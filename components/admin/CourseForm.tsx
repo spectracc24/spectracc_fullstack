@@ -15,7 +15,7 @@ export function CourseForm({ initial, categories }: { initial: CourseData; categ
     const r = d.id ? await api(`/api/admin/courses/${d.id}`, 'PUT', body) : await api<{ id: number; slug: string }>('/api/admin/courses', 'POST', body);
     setBusy(false); if (!r.ok) { setErr({ error: r.data.error || 'Could not save.', field: r.data.field }); return; }
     setD({ ...d, publish_state: state, slug: (r.data as { slug?: string }).slug || d.slug }); setSaved(true);
-    if (!d.id) router.replace(`/admin/courses/${(r.data as { id: number }).id}`); router.refresh();
+    if (!d.id) router.replace(`/admin/courses/${(r.data as { id: number }).id}`);
   }
   const t = (k: keyof CourseData, label: string, o: { hint?: string; list?: string; type?: string } = {}) => (<Field label={label} hint={o.hint} error={fe(k)}><input type={o.type || 'text'} list={o.list} value={String(d[k] ?? '')} onChange={e => up(k, (o.type === 'number' ? Number(e.target.value || 0) : e.target.value) as never)} /></Field>);
   return (<form className="adm-form" onSubmit={e => { e.preventDefault(); save(d.publish_state); }} noValidate>
@@ -39,7 +39,7 @@ export function CourseForm({ initial, categories }: { initial: CourseData; categ
     <fieldset className="adm-list"><legend>Web address</legend>{t('slug', 'URL name', { hint: d.id ? `Public page: /courses/${d.slug}. Changing it breaks links that people already have.` : 'Leave empty to create it from the title.' })}</fieldset>
     <div className="adm-actions">
       {err.error && !err.field && <p className="adm-err" role="alert">{err.error}</p>}{err.field && <p className="adm-err" role="alert">Please fix the highlighted field: {err.error}</p>}{saved && <p className="adm-ok" role="status">Saved.</p>}
-      <button type="button" className="btn btn-o" disabled={busy} onClick={() => save('draft')}>{d.publish_state === 'published' ? 'Unpublish (save as draft)' : 'Save draft'}</button>
-      <button type="button" className="btn btn-p" disabled={busy} onClick={() => save('published')}>{d.publish_state === 'published' ? 'Save changes' : 'Publish'}</button></div>
+      <button type="button" className="btn btn-o" disabled={busy} onClick={() => save('draft')}>{busy ? 'Saving…' : d.publish_state === 'published' ? 'Unpublish (save as draft)' : 'Save draft'}</button>
+      <button type="button" className="btn btn-p" disabled={busy} onClick={() => save('published')}>{busy ? 'Publishing…' : d.publish_state === 'published' ? 'Save changes' : 'Publish'}</button></div>
   </form>);
 }

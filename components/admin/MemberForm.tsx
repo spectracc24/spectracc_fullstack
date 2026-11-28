@@ -17,7 +17,7 @@ export function MemberForm({ initial, disciplines }: { initial: MemberData; disc
     setBusy(false);
     if (!r.ok) { setErr({ error: r.data.error || 'Could not save.', field: r.data.field }); return; }
     setD({ ...d, publish_state: state }); setSaved(true);
-    if (!d.id) router.replace(`/admin/team/${(r.data as { id: number }).id}`); router.refresh();
+    if (!d.id) router.replace(`/admin/team/${(r.data as { id: number }).id}`);
   }
   const text = (k: keyof MemberData, label: string, o: { type?: string; hint?: string } = {}) => (<Field label={label} hint={o.hint} error={fe(k)}><input type={o.type || 'text'} value={d[k] as string} onChange={e => up(k, e.target.value as never)} /></Field>);
   return (<form className="adm-form" onSubmit={e => { e.preventDefault(); save(d.publish_state); }} noValidate>
@@ -41,7 +41,7 @@ export function MemberForm({ initial, disciplines }: { initial: MemberData; disc
     <div className="adm-actions">
       {err.error && !err.field && <p className="adm-err" role="alert">{err.error}</p>}{err.field && <p className="adm-err" role="alert">Please fix the highlighted field: {err.error}</p>}
       {saved && <p className="adm-ok" role="status">Saved.</p>}
-      <button type="button" className="btn btn-o" disabled={busy} onClick={() => save('draft')}>{d.publish_state === 'published' ? 'Unpublish (save as draft)' : 'Save draft'}</button>
-      <button type="button" className="btn btn-p" disabled={busy} onClick={() => save('published')}>{d.publish_state === 'published' ? 'Save changes' : 'Publish'}</button></div>
+      <button type="button" className="btn btn-o" disabled={busy} onClick={() => save('draft')}>{busy ? 'Saving…' : d.publish_state === 'published' ? 'Unpublish (save as draft)' : 'Save draft'}</button>
+      <button type="button" className="btn btn-p" disabled={busy} onClick={() => save('published')}>{busy ? 'Publishing…' : d.publish_state === 'published' ? 'Save changes' : 'Publish'}</button></div>
   </form>);
 }

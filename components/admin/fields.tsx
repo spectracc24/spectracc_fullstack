@@ -25,7 +25,7 @@ export function ImageField({ label, value, onChange, error, hint }: { label: str
   const [err, setErr] = useState('');
   const preview = (v: string) => { try { const u = new URL(v); if (u.hostname.includes('drive.google.com')) { const id = u.pathname.match(/\/file\/d\/([^/]+)/)?.[1] || u.searchParams.get('id'); if (id) return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w1200`; } return v; } catch { return v; } };
   return (<div className="adm-f"><span>{label}</span>
-    <div className="adm-img">{value ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={preview(value)} alt="" onError={() => setErr('Preview could not load. Check that the Drive file is shared publicly.')} /> : <div className="adm-img-ph">No image</div>}
+    <div className="adm-img">{value ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={preview(value)} alt="" loading="lazy" decoding="async" onError={() => setErr('Preview could not load. Check that the Drive file is shared publicly.')} /> : <div className="adm-img-ph">No image</div>}
       <div className="adm-img-act"><Field label="Image URL (Google Drive or direct image link)"><input value={value ?? ''} placeholder="https://drive.google.com/file/d/..." onChange={e => { onChange(e.target.value || null); setErr(''); }} /></Field>
         {value && <button type="button" className="btn btn-o" onClick={() => { onChange(null); setErr(''); }}>Remove</button>}</div></div>
     {hint && <small className="muted">{hint}</small>}{(err || error) && <small className="adm-err" role="alert">{err || error}</small>}</div>);

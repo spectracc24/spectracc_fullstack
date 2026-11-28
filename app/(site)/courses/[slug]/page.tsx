@@ -21,7 +21,7 @@ export default async function CourseDetail({ params }: P) {
   return (<main className="view"><section className="sec"><div className="wrap">
     <Link className="course-back" href="/courses"><Icon n="arrow" /> Back to Course Library</Link>
     <div className="course-detail-layout"><article className="course-detail-main">
-      <div className="course-detail-media">{c.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.image} alt={c.title} /> : <div className="course-placeholder detail-placeholder"><span>COURSE IMAGE</span><small>Image area</small></div>}</div>
+      <div className="course-detail-media">{c.image ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={c.image} alt={c.title} loading="lazy" decoding="async" /> : <div className="course-placeholder detail-placeholder"><span>COURSE IMAGE</span><small>Image area</small></div>}</div>
       <div className="course-detail-tags"><span>{c.category || 'Learning'}</span><span className={`course-access ${paid ? 'paid' : 'free'}`}>{paid ? 'Paid' : 'Free'}</span>{c.level && <span>{c.level}</span>}</div>
       <h1>{c.title}</h1><p className="course-detail-summary">{c.summary || ''}</p>
       <section className="course-detail-section"><h2>About this learning resource</h2>{paras(c.description || c.summary).map((t, i) => <p key={i}>{t}</p>)}</section>
