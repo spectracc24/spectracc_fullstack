@@ -1,0 +1,26 @@
+{
+  "name": "spectracc",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-25",
+  "compatibility_flags": [
+    "nodejs_compat",
+    "global_fetch_strictly_public"
+  ],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "vars": {
+    // Public values only. Secrets (AUTH_SECRET, AUTH_PEPPER, TURNSTILE_SECRET) are set with `wrangler secret put`, never here.
+    "TURNSTILE_SITE_KEY": "", // from the Turnstile widget; empty = the login form shows "not configured" and nobody can sign in
+    "SITE_URL": "", // e.g. https://example.org (sitemap and canonical base). Empty = the address of the request
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "spectracc",
+      "database_id": "4d8d92e0-1846-492b-b71b-634d1e84500b",
+      "migrations_dir": "migrations"
+    }
+  ]
+}
