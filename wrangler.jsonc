@@ -1,0 +1,15 @@
+{
+  "name": "spectracc",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-25",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "spectracc-media" }],
+  "vars": {
+    // Public values only. Secrets (AUTH_SECRET, AUTH_PEPPER, TURNSTILE_SECRET) are set with `wrangler secret put`, never here.
+    "TURNSTILE_SITE_KEY": "",   // from the Turnstile widget; empty = the login form shows "not configured" and nobody can sign in
+    "SITE_URL": "",             // e.g. https://example.org (sitemap and canonical base). Empty = the address of the request
+    "MEDIA_BASE_URL": ""        // optional: an R2 custom domain such as https://media.example.org (keeps images off the Worker request quota)
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "spectracc", "database_id": "REPLACE_ME", "migrations_dir": "migrations" }]
+}
